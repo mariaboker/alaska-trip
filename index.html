@@ -504,7 +504,7 @@
 <div id="tab-weather" class="section">
   <div class="section-label">Live Weather — Trip Locations</div>
   <div id="weather-all-cities"></div>
-  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Powered by wttr.in · Updates when online</div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Powered by Open-Meteo (wttr.in backup) · Caches last load for offline</div>
 </div>
 
 <!-- ITINERARY TAB -->
@@ -1579,15 +1579,35 @@ function showTab(name) {
 // WEATHER
 // ============================================================
 
-// Map each day to the best wttr.in city query
+// Trip locations. Weather: Open-Meteo primary (reliable, keyless), wttr.in fallback, localStorage cache.
 const cityWeather = [
-  { city: "Anchorage, Alaska", label: "Anchorage", dates: "Jul 1–2", days: [0,1] },
-  { city: "Hatcher Pass, Alaska", label: "Hatcher Pass / Palmer", dates: "Jul 3–4", days: [2,3] },
-  { city: "Glacier View, Alaska", label: "Glacier View", dates: "Jul 5", days: [4] },
-  { city: "Girdwood, Alaska", label: "Girdwood", dates: "Jul 6–7", days: [5,6] },
-  { city: "Seward, Alaska", label: "Seward", dates: "Jul 8–11", days: [7,8,9,10] },
-  { city: "Anchorage, Alaska", label: "Anchorage (return)", dates: "Jul 12", days: [11] },
+  { city: "Anchorage, Alaska", lat: 61.2181, lon: -149.9003, label: "Anchorage", dates: "Jul 1–2", days: [0,1] },
+  { city: "Hatcher Pass, Alaska", lat: 61.7716, lon: -149.2394, label: "Hatcher Pass / Palmer", dates: "Jul 3–4", days: [2,3] },
+  { city: "Glacier View, Alaska", lat: 61.8460, lon: -147.8160, label: "Glacier View", dates: "Jul 5", days: [4] },
+  { city: "Girdwood, Alaska", lat: 60.9426, lon: -149.1664, label: "Girdwood", dates: "Jul 6–7", days: [5,6] },
+  { city: "Seward, Alaska", lat: 60.1042, lon: -149.4422, label: "Seward", dates: "Jul 8–11", days: [7,8,9,10] },
+  { city: "Anchorage, Alaska", lat: 61.2181, lon: -149.9003, label: "Anchorage (return)", dates: "Jul 12", days: [11] },
 ];
+
+// WMO weather codes (Open-Meteo) → description + icon
+const wmoCodes = {
+  0:["Sunny","☀️"],1:["Mostly sunny","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
+  45:["Fog","🌫️"],48:["Freezing fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],
+  55:["Heavy drizzle","🌧️"],56:["Freezing drizzle","🌧️"],57:["Freezing drizzle","🌧️"],
+  61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],66:["Freezing rain","🌧️"],
+  67:["Freezing rain","🌧️"],71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],
+  77:["Snow grains","🌨️"],80:["Light showers","🌦️"],81:["Showers","🌧️"],82:["Heavy showers","🌧️"],
+  85:["Snow showers","🌨️"],86:["Snow showers","🌨️"],95:["Thunderstorm","⛈️"],
+  96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+};
+function wmoDesc(code){ return (wmoCodes[code]||["Mixed","🌤️"])[0]; }
+function wmoIcon(code){ return (wmoCodes[code]||["Mixed","🌤️"])[1]; }
+
+function fetchWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+}
 
 const weatherIcons = {
   "Sunny": "☀️", "Clear": "🌙", "Partly cloudy": "⛅", "Cloudy": "☁️",
@@ -1607,15 +1627,72 @@ function getWeatherIcon(desc) {
 
 function celsiusToF(c) { return Math.round(c * 9/5 + 32); }
 
-async function fetchWeather(city) {
+// Returns normalized: {tempF,tempC,desc,icon,feelsF,humidity,windMph,forecast:[{dayName,icon,maxF,minF}],asOf,stale}
+async function fetchWeather(cityInfo) {
+  const cacheKey = 'wx_' + cityInfo.lat + '_' + cityInfo.lon;
+
+  // 1) Open-Meteo (primary — reliable, no key)
   try {
-    const url = `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('fetch failed');
-    return await res.json();
-  } catch(e) {
-    return null;
-  }
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cityInfo.lat}&longitude=${cityInfo.lon}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+      `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FAnchorage&forecast_days=3`;
+    const res = await fetchWithTimeout(url, 8000);
+    if (!res.ok) throw new Error('om ' + res.status);
+    const d = await res.json();
+    const c = d.current;
+    const data = {
+      tempF: Math.round(c.temperature_2m),
+      tempC: Math.round((c.temperature_2m - 32) * 5/9),
+      desc: wmoDesc(c.weather_code),
+      icon: wmoIcon(c.weather_code),
+      feelsF: Math.round(c.apparent_temperature),
+      humidity: c.relative_humidity_2m,
+      windMph: Math.round(c.wind_speed_10m),
+      forecast: (d.daily && d.daily.time || []).map((t, i) => ({
+        dayName: new Date(t + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}),
+        icon: wmoIcon(d.daily.weather_code[i]),
+        maxF: Math.round(d.daily.temperature_2m_max[i]),
+        minF: Math.round(d.daily.temperature_2m_min[i])
+      })),
+      asOf: new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})
+    };
+    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch(e) {}
+    return data;
+  } catch(e) { /* fall through */ }
+
+  // 2) wttr.in (fallback)
+  try {
+    const res = await fetchWithTimeout(`https://wttr.in/${encodeURIComponent(cityInfo.city)}?format=j1`, 8000);
+    if (!res.ok) throw new Error('wttr ' + res.status);
+    const d = await res.json();
+    const cur = d.current_condition[0];
+    const data = {
+      tempF: celsiusToF(parseInt(cur.temp_C)),
+      tempC: parseInt(cur.temp_C),
+      desc: cur.weatherDesc[0].value,
+      icon: getWeatherIcon(cur.weatherDesc[0].value),
+      feelsF: celsiusToF(parseInt(cur.FeelsLikeC)),
+      humidity: cur.humidity,
+      windMph: Math.round(cur.windspeedKmph * 0.621),
+      forecast: (d.weather || []).slice(0,3).map(f => ({
+        dayName: new Date(f.date).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}),
+        icon: getWeatherIcon(f.hourly[4]?.weatherDesc[0]?.value || ''),
+        maxF: celsiusToF(parseInt(f.maxtempC)),
+        minF: celsiusToF(parseInt(f.mintempC))
+      })),
+      asOf: new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})
+    };
+    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch(e) {}
+    return data;
+  } catch(e) { /* fall through */ }
+
+  // 3) Cache (offline / both APIs down) — show last known, marked stale
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) { const data = JSON.parse(cached); data.stale = true; return data; }
+  } catch(e) {}
+  return null;
 }
 
 function weatherCardHTML(data, cityInfo) {
@@ -1623,44 +1700,29 @@ function weatherCardHTML(data, cityInfo) {
     return `<div class="weather-card">
       <div class="w-city">${cityInfo.label}</div>
       <div class="w-dates">${cityInfo.dates}</div>
-      <div class="weather-error">⚠️ Couldn't load weather — check connection.</div>
+      <div class="weather-error">⚠️ No connection and no cached data yet. Open this tab once while online and it'll remember.</div>
     </div>`;
   }
-  const cur = data.current_condition[0];
-  const tempC = parseInt(cur.temp_C);
-  const tempF = celsiusToF(tempC);
-  const desc = cur.weatherDesc[0].value;
-  const humidity = cur.humidity;
-  const windKmph = cur.windspeedKmph;
-  const windMph = Math.round(windKmph * 0.621);
-  const feelsC = parseInt(cur.FeelsLikeC);
-  const feelsF = celsiusToF(feelsC);
-  const icon = getWeatherIcon(desc);
+  const { tempF, tempC, desc, icon, feelsF, humidity, windMph } = data;
 
-  // Get today/tomorrow forecast if available
-  const forecast = data.weather || [];
   let forecastHTML = '';
-  if (forecast.length > 0) {
+  if (data.forecast && data.forecast.length > 0) {
     forecastHTML = `<div style="margin-top:12px;">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">3-Day Forecast</div>
       <div style="display:flex;gap:8px;overflow-x:auto;">
-        ${forecast.slice(0,3).map(f => {
-          const maxF = celsiusToF(parseInt(f.maxtempC));
-          const minF = celsiusToF(parseInt(f.mintempC));
-          const fDesc = f.hourly[4]?.weatherDesc[0]?.value || '';
-          const fIcon = getWeatherIcon(fDesc);
-          const date = new Date(f.date);
-          const dayName = date.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
-          return `<div style="flex:0 0 auto;background:var(--surface2);border-radius:10px;padding:10px 12px;text-align:center;min-width:90px;">
-            <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">${dayName}</div>
-            <div style="font-size:22px;">${fIcon}</div>
-            <div style="font-size:13px;font-weight:600;margin-top:4px;">${maxF}°F</div>
-            <div style="font-size:11px;color:var(--muted);">${minF}°F</div>
-          </div>`;
-        }).join('')}
+        ${data.forecast.map(f => `<div style="flex:0 0 auto;background:var(--surface2);border-radius:10px;padding:10px 12px;text-align:center;min-width:90px;">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">${f.dayName}</div>
+            <div style="font-size:22px;">${f.icon}</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">${f.maxF}°F</div>
+            <div style="font-size:11px;color:var(--muted);">${f.minF}°F</div>
+          </div>`).join('')}
       </div>
     </div>`;
   }
+
+  const staleHTML = data.stale
+    ? `<div class="weather-tip">📡 Offline — showing last loaded weather (${data.asOf || 'earlier'}). Will refresh when you have signal.</div>`
+    : '';
 
   // Alaska-specific weather tip
   let tip = '';
@@ -1688,13 +1750,14 @@ function weatherCardHTML(data, cityInfo) {
       <div class="weather-detail"><div class="wd-val">${windMph} mph</div><div class="wd-lbl">Wind</div></div>
     </div>
     ${forecastHTML}
+    ${staleHTML}
     ${tip ? `<div class="weather-tip">${tip}</div>` : ''}
   </div>`;
 }
 
 async function renderWeatherForCity(cityInfo, container) {
   container.innerHTML = `<div class="weather-card"><div class="w-city">${cityInfo.label}</div><div class="weather-loading">⏳ Loading weather...</div></div>`;
-  const data = await fetchWeather(cityInfo.city);
+  const data = await fetchWeather(cityInfo);
   container.innerHTML = weatherCardHTML(data, cityInfo);
 }
 
@@ -1725,7 +1788,7 @@ async function renderAllCitiesWeather() {
   container.innerHTML = unique.map((c, i) => `<div id="wc-${i}"><div class="weather-card"><div class="w-city">${c.label}</div><div class="weather-loading">⏳ Loading...</div></div></div>`).join('');
   for (let i = 0; i < unique.length; i++) {
     const el = document.getElementById(`wc-${i}`);
-    const data = await fetchWeather(unique[i].city);
+    const data = await fetchWeather(unique[i]);
     el.innerHTML = weatherCardHTML(data, unique[i]);
   }
 }
