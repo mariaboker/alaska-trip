@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🪆 Alaska Trip</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #e0e3ea;
+    --accent: #2563eb;
+    --accent2: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --text: #111827;
+    --muted: #6b7280;
+    --hike: #16a34a;
+    --drive: #2563eb;
+    --food: #d97706;
+    --sleep: #7c3aed;
+    --activity: #db2777;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(160deg, #dbeafe 0%, #f0fdf4 100%);
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #1e3a5f; }
+  .hero p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .hero-meta { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .badge span { color: var(--text); font-weight: 600; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* TODAY BANNER */
+  .today-banner {
+    background: linear-gradient(135deg, #dbeafe, #dcfce7);
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .today-banner .day-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 600; }
+  .today-banner h2 { font-size: 20px; font-weight: 700; margin-top: 4px; color: #1e3a5f; }
+  .today-banner .location { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* DAY CARDS */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-header:active { background: var(--surface2); }
+  .day-header-left { display: flex; align-items: center; gap: 12px; }
+  .day-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+  .day-dot.today { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .day-dot.past { background: var(--surface2); border: 1px solid var(--border); }
+  .day-title { font-weight: 600; font-size: 15px; }
+  .day-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .day-chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .day-card.open .day-chevron { transform: rotate(180deg); }
+  .day-body { display: none; padding: 0 16px 16px; }
+  .day-card.open .day-body { display: block; }
+
+  /* ACTIVITY ITEMS */
+  .activity {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .activity:last-child { border-bottom: none; }
+  .activity-icon { font-size: 18px; flex-shrink: 0; width: 24px; text-align: center; margin-top: 1px; }
+  .activity-content { flex: 1; }
+  .activity-text { font-size: 14px; line-height: 1.4; }
+  .activity-note {
+    font-size: 12px;
+    color: var(--warn);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .activity-note.info { color: var(--muted); }
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* TRAIL CARDS */
+  .trail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .trail-card h3 { font-size: 16px; font-weight: 600; }
+  .trail-day { font-size: 11px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .trail-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .trail-stat {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .trail-stat .val { font-size: 16px; font-weight: 700; color: var(--hike); }
+  .trail-stat .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .difficulty {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .diff-easy { background: #1a3a2a; color: #38c98e; }
+  .diff-moderate { background: #3a2a1a; color: #f5a623; }
+  .diff-strenuous { background: #3a1a1a; color: #e85d5d; }
+  .trail-warnings { margin-top: 10px; }
+  .trail-warning {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    padding: 8px 10px;
+    background: #fef9ee;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    color: #92400e;
+  }
+  .trail-tip {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  /* FACTS */
+  .fact-location {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .fact-location-header {
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fact-location-header h3 { font-size: 15px; font-weight: 600; }
+  .fact-location-header .chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .fact-location.open .fact-location-header .chevron { transform: rotate(180deg); }
+  .facts-body { display: none; padding: 0 16px 16px; }
+  .fact-location.open .facts-body { display: block; }
+  .fact-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .fact-item:last-child { border-bottom: none; }
+  .fact-emoji { font-size: 20px; display: block; margin-bottom: 6px; }
+  .fact-title { font-weight: 600; margin-bottom: 4px; }
+  .fact-text { color: var(--muted); }
+
+  /* LOGISTICS */
+  .logistics-section { margin-bottom: 20px; }
+  .logistics-section h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .lodge-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .lodge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lodge-row:last-child { border-bottom: none; }
+  .lodge-left { display: flex; flex-direction: column; gap: 2px; }
+  .lodge-city { font-weight: 600; font-size: 14px; }
+  .lodge-type { font-size: 12px; color: var(--muted); }
+  .lodge-right { text-align: right; }
+  .lodge-nights { font-size: 12px; color: var(--muted); }
+  .lodge-price { font-size: 13px; font-weight: 600; color: var(--accent2); }
+  .lodge-payer { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--muted); }
+  .info-value { font-weight: 500; text-align: right; max-width: 60%; }
+  .info-value a { color: var(--accent); text-decoration: none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 200;
+    padding: 8px 0;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    transition: color 0.2s;
+    border: none;
+    background: none;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn .nav-icon { font-size: 20px; }
+
+  /* QUICK ACCESS */
+  .quick-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .quick-btn {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .quick-btn .qicon { font-size: 22px; }
+  .quick-btn:active { background: var(--border); }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* SAFETY */
+  .safety-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .safety-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .safety-item { font-size: 13px; line-height: 1.6; color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .safety-item:last-child { border-bottom: none; }
+  .safety-item strong { color: var(--text); }
+
+  .emergency-card {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .emergency-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--danger); display: flex; align-items: center; gap: 8px; }
+  .emergency-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #fecaca;
+    font-size: 14px;
+  }
+  .emergency-row:last-child { border-bottom: none; }
+  .emergency-row a { color: var(--danger); font-weight: 600; font-size: 16px; text-decoration: none; }
+  .emergency-row .e-label { color: var(--muted); font-size: 13px; }
+
+  .road-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .road-btn .r-left { display: flex; align-items: center; gap: 10px; }
+  .road-btn .r-icon { font-size: 22px; }
+  .road-btn .r-title { font-size: 14px; font-weight: 600; }
+  .road-btn .r-sub { font-size: 11px; color: var(--muted); }
+  .road-btn .r-arrow { color: var(--accent); font-size: 16px; }
+
+  /* WEATHER */
+  .weather-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .weather-card .w-city { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .weather-card .w-dates { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .weather-main { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .weather-icon { font-size: 44px; line-height: 1; }
+  .weather-temp { font-size: 38px; font-weight: 700; color: var(--text); }
+  .weather-desc { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .weather-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .weather-detail { background: var(--surface2); border-radius: 10px; padding: 8px; text-align: center; }
+  .weather-detail .wd-val { font-size: 14px; font-weight: 600; }
+  .weather-detail .wd-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .weather-loading { color: var(--muted); font-size: 13px; padding: 12px 0; display: flex; align-items: center; gap: 8px; }
+  .weather-error { color: var(--muted); font-size: 13px; padding: 12px 0; }
+  .weather-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #92400e;
+    background: #fef9ee;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🪆 Alaska</h1>
+  <p>Jul 1–12, 2026 · Babes on the Road</p>
+  <div class="hero-meta">
+    <div class="badge">Car <span>Turo</span></div>
+    <div class="badge">Group <span>Maria · Katherine · Nalini</span></div>
+    <div class="badge">Days <span>12</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('today')">Today</div>
+  <div class="tab" onclick="showTab('itinerary')">Itinerary</div>
+  <div class="tab" onclick="showTab('trails')">Trails</div>
+  <div class="tab" onclick="showTab('facts')">Facts</div>
+  <div class="tab" onclick="showTab('logistics')">Logistics</div>
+  <div class="tab" onclick="showTab('safety')">Safety</div>
+  <div class="tab" onclick="showTab('weather')">Weather</div>
+  <div class="tab" onclick="showTab('map')">Map</div>
+</div>
+
+<!-- TODAY TAB -->
+<div id="tab-today" class="section active">
+  <div id="today-banner" class="today-banner"></div>
+
+  <div class="quick-bar">
+    <a class="quick-btn" id="today-map-btn" href="#" target="_blank">
+      <span class="qicon">🗺️</span>Today's Map
+    </a>
+    <a class="quick-btn" href="https://511.alaska.gov" target="_blank">
+      <span class="qicon">🛣️</span>Road Conditions
+    </a>
+    <a class="quick-btn" href="tel:911">
+      <span class="qicon">🆘</span>Emergency
+    </a>
+  </div>
+
+  <!-- WEATHER WIDGET -->
+  <div id="weather-widget" style="margin-bottom:16px;"></div>
+
+  <div class="section-label">Today's Schedule</div>
+  <div id="today-activities"></div>
+</div>
+
+<!-- WEATHER TAB -->
+<div id="tab-weather" class="section">
+  <div class="section-label">Live Weather — Trip Locations</div>
+  <div id="weather-all-cities"></div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Powered by wttr.in · Updates when online</div>
+</div>
+
+<!-- ITINERARY TAB -->
+<div id="tab-itinerary" class="section">
+  <div id="itinerary-list"></div>
+</div>
+
+<!-- TRAILS TAB -->
+<div id="tab-trails" class="section">
+  <div class="section-label">All Hikes This Trip</div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 0 · Jul 1 · Anchorage</div>
+    <h3>Gold Cord Lake Trail</h3>
+    <span class="difficulty diff-easy">Easy</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">2 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">1.5–2h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~400ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-tip">🌅 Great sunset hike near the Hatcher Pass Lodge. Do it after settling in.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Gold+Cord+Lake+Hatcher+Pass+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/gold-cord-lake-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 1 · Jul 2 · Hatcher Pass</div>
+    <h3>Reed Lakes Trail (Upper)</h3>
+    <span class="difficulty diff-moderate">Moderate</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">7 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">6–7h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~1,800ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-warnings">
+      <div class="trail-warning">⚠️ No restrooms on trail. Go before you start.</div>
+      <div class="trail-warning">⚠️ Bring hiking poles — rocky scramble to upper lake.</div>
+    </div>
+    <div class="trail-tip">💎 One of the favorites. The upper lake is worth the extra push — turquoise color is stunning.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Reed+Lakes+Trail+Hatcher+Pass+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/reed-lakes-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 2 · Jul 3 · Hatcher Pass</div>
+    <h3>Summit Lake from Lodge Parking</h3>
+    <span class="difficulty diff-easy">Easy</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">~2 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">~1h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~300ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-warnings">
+      <div class="trail-warning">⚠️ Check road conditions before driving over summit: <a href="https://511.alaska.gov" style="color:var(--warn)">511.alaska.gov</a> — road opened July 4 in prior years but not guaranteed.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Summit+Lake+Hatcher+Pass+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/summit-lake-trail-hatcher-pass" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 3 · Jul 4 · Matanuska Glacier</div>
+    <h3>Guided Glacier Hike (Immerse)</h3>
+    <span class="difficulty diff-moderate">Moderate (Guided)</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">~5 mi</div><div class="lbl">On Ice</div></div>
+      <div class="trail-stat"><div class="val">5.5h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">Confirmed</div><div class="lbl">Booking</div></div>
+    </div>
+    <div class="trail-tip">🧊 Canyon vibes, crampons provided. 1:30–7pm. This is a bucket list one.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Matanuska+Glacier+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/matanuska-glacier-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 4 · Jul 5 · Girdwood</div>
+    <h3>Winner Creek Trail</h3>
+    <span class="difficulty diff-easy">Easy</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">4.5 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">2–3h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~300ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-tip">🌿 Mossy old-growth forest. Hand tram over the gorge is a highlight. Near Alyeska resort.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Winner+Creek+Trail+Girdwood+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/winner-creek-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 5 · Jul 6 · Girdwood → Seward</div>
+    <h3>Trail of Blue Ice</h3>
+    <span class="difficulty diff-easy">Easy</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">~4 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">~3h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~300ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-tip">🫐 Glacial lake views. Portage area — keep eyes open for bears near salmon streams.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Trail+of+Blue+Ice+Portage+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/trail-of-blue-ice" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 6 · Jul 7 · Seward</div>
+    <h3>Tonsina Trail to Lowell Point Beach</h3>
+    <span class="difficulty diff-easy">Easy-Moderate</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">~3 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">~2h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~400ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-tip">🌊 Mossy forest ending at Resurrection Bay beach. Peaceful and underrated.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Tonsina+Trail+Lowell+Point+Seward+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/tonsina-point-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 7 · Jul 8 · Kenai Fjords</div>
+    <h3>Harding Icefield Trail</h3>
+    <span class="difficulty diff-strenuous">Strenuous</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">8.6 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">~7h</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">~3,000ft</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-warnings">
+      <div class="trail-warning">⚠️ Most demanding hike of the trip. Start early, bring extra layers — top is cold even in July.</div>
+      <div class="trail-warning">⚠️ Snow possible near summit even in summer. Watch for ice patches.</div>
+    </div>
+    <div class="trail-tip">🏔️ One of the most rewarding hikes in Alaska. Views of the icefield are jaw-dropping.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Harding+Icefield+Trail+Kenai+Fjords+National+Park" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/harding-icefield-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="trail-day">Day 8 · Jul 9 · Seward</div>
+    <h3>Seward Waterfront Trail</h3>
+    <span class="difficulty diff-easy">Easy (Paved)</span>
+    <div class="trail-stats">
+      <div class="trail-stat"><div class="val">~2 mi</div><div class="lbl">Distance</div></div>
+      <div class="trail-stat"><div class="val">45 min</div><div class="lbl">Time</div></div>
+      <div class="trail-stat"><div class="val">Flat</div><div class="lbl">Elevation</div></div>
+    </div>
+    <div class="trail-tip">🚶 Recovery walk after the whale watching tour. Great harbor views.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <a class="map-btn" href="https://maps.google.com/?q=Seward+Waterfront+Trail+Alaska" target="_blank">📍 Directions</a>
+      <a class="map-btn" href="https://www.alltrails.com/trail/us/alaska/seward-waterfront-trail" target="_blank" style="color:#2d6a4f;border-color:#b7e4c7;">🥾 AllTrails</a>
+    </div>
+  </div>
+</div>
+
+<!-- FACTS TAB -->
+<div id="tab-facts" class="section">
+  <div class="section-label">Curious Facts by Location</div>
+
+  <div class="fact-location open">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Anchorage</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">🏔️</span>
+        <div class="fact-title">Mountain in a city</div>
+        <div class="fact-text">Anchorage is one of the only major cities where you can see six glaciers from downtown. On clear days, Denali (6,190m) is visible — 250km away.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🌞</span>
+        <div class="fact-title">Midnight sun</div>
+        <div class="fact-text">In early July, Anchorage gets about 19.5 hours of daylight. Sunset isn't until ~11:30pm. Bring an eye mask.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🫎</span>
+        <div class="fact-title">Urban moose</div>
+        <div class="fact-text">Anchorage has ~1,500 moose living in and around the city. Moose injure more people in Alaska each year than bears. Give them 50 feet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-location">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Hatcher Pass</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">⛏️</span>
+        <div class="fact-title">Gold rush history</div>
+        <div class="fact-text">Independence Mine (which you'll walk around) was Alaska's second largest gold producer in WWII. The camp was abandoned in 1951 after gold prices dropped.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🏔️</span>
+        <div class="fact-title">Talkeetna Mountains</div>
+        <div class="fact-text">Reed Lakes sits at ~4,500ft. The upper lake has a stunning glacially carved cirque — those steep bowl-shaped walls took 10,000+ years to form.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🌸</span>
+        <div class="fact-title">Wildflower paradise</div>
+        <div class="fact-text">July is peak wildflower season at Hatcher Pass. Look for fireweed, lupine, and dwarf dogwood blanketing the alpine meadows.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-location">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Eklutna Lake</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">💧</span>
+        <div class="fact-title">Anchorage's water supply</div>
+        <div class="fact-text">Eklutna Lake provides ~90% of Anchorage's drinking water. The glacial flour suspended in it is what makes it that stunning turquoise color.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🏔️</span>
+        <div class="fact-title">Eklutna Glacier</div>
+        <div class="fact-text">The lake is fed by Eklutna Glacier, which has retreated 3+ miles since 1900. Climate change is shrinking Anchorage's water source in real time.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-location">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Matanuska Glacier</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">🧊</span>
+        <div class="fact-title">Ancient ice</div>
+        <div class="fact-text">Matanuska is the largest glacier accessible by car in the US. The ice you'll walk on is ~10,000 years old and up to 1,000 feet thick.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🔵</span>
+        <div class="fact-title">Why blue?</div>
+        <div class="fact-text">Glacial ice appears blue because dense, ancient ice absorbs red wavelengths and scatters blue. The deeper and older the ice, the more intensely blue it looks.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">📏</span>
+        <div class="fact-title">26 miles long</div>
+        <div class="fact-text">Matanuska Glacier is 26 miles long and 4 miles wide at its terminus. It's been retreating about 30–40 feet per year in recent decades.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-location">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Girdwood & Turnagain Arm</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">🌊</span>
+        <div class="fact-title">Extreme tides</div>
+        <div class="fact-text">Turnagain Arm has some of the world's most extreme tidal swings — up to 40 feet. The flat mudflats at low tide are dangerously quicksand-like. Never walk on them.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🐬</span>
+        <div class="fact-title">Beluga whales at Beluga Point</div>
+        <div class="fact-text">Your stop at Beluga Point is named for the small white beluga whales that chase salmon up Turnagain Arm in summer. Bring binoculars — they're often visible from the pullout.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🍁</span>
+        <div class="fact-title">Girdwood's lucky escape</div>
+        <div class="fact-text">Old Girdwood was destroyed in the 1964 Good Friday earthquake (magnitude 9.2 — the second largest ever recorded). The town was rebuilt 2 miles inland.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-location">
+    <div class="fact-location-header" onclick="toggleFact(this)">
+      <h3>📍 Seward & Kenai Fjords</h3>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="facts-body">
+      <div class="fact-item">
+        <span class="fact-emoji">🐋</span>
+        <div class="fact-title">Humpback feeding ground</div>
+        <div class="fact-text">Kenai Fjords is one of the best places on Earth to see humpback whales bubble-net feeding — a cooperative hunting technique where whales spiral below prey blowing bubbles to trap fish.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🏔️</span>
+        <div class="fact-title">Harding Icefield</div>
+        <div class="fact-text">The Harding Icefield covers 700 square miles and feeds 40 glaciers. From the top of your hike, you'll see one of the largest icefields in the US.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">🦦</span>
+        <div class="fact-title">Sea otter comeback</div>
+        <div class="fact-text">Sea otters were nearly hunted to extinction in Alaska by the 1900s. Today Kenai Fjords has thousands. They're keystone species — without them, sea urchin populations explode and destroy kelp forests.</div>
+      </div>
+      <div class="fact-item">
+        <span class="fact-emoji">❄️</span>
+        <div class="fact-title">Exit Glacier retreat</div>
+        <div class="fact-text">Trail signs show where Exit Glacier reached in previous decades. Since 1815, it has retreated over a mile. You can walk the timeline markers on the approach trail.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGISTICS TAB -->
+<div id="tab-logistics" class="section">
+  <div class="logistics-section">
+    <h2>Lodging</h2>
+    <div class="lodge-card">
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Anchorage (arrival)</div>
+          <div class="lodge-type">Hotel</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">1 night · Jul 1</div>
+          <div class="lodge-payer">💳 Maria</div>
+        </div>
+      </div>
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Hatcher Pass / Palmer</div>
+          <div class="lodge-type">Airbnb Cabin</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">2 nights · Jul 2–3</div>
+          <div class="lodge-payer">💳 Katherine</div>
+        </div>
+      </div>
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Glacier View</div>
+          <div class="lodge-type">Airbnb Cabin · Check-in 3pm 🗝️</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">1 night · Jul 4</div>
+          <div class="lodge-price">$260</div>
+          <div class="lodge-payer">💳 Maria</div>
+        </div>
+      </div>
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Girdwood</div>
+          <div class="lodge-type">Airbnb Cabin · Check-in 12pm 🗝️</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">2 nights · Jul 5–6</div>
+          <div class="lodge-price">$630 ($315/night)</div>
+          <div class="lodge-payer">💳 Nalini</div>
+        </div>
+      </div>
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Seward</div>
+          <div class="lodge-type">Booking</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">4 nights · Jul 7–10</div>
+          <div class="lodge-payer">💳 Katherine</div>
+        </div>
+      </div>
+      <div class="lodge-row">
+        <div class="lodge-left">
+          <div class="lodge-city">Anchorage (departure)</div>
+          <div class="lodge-type">Airbnb Apt</div>
+        </div>
+        <div class="lodge-right">
+          <div class="lodge-nights">1 night · Jul 11</div>
+          <div class="lodge-payer">💳 Maria</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="logistics-section">
+    <h2>Car & Transport</h2>
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-label">Rental</span>
+        <span class="info-value">Turo</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Pick-up</span>
+        <span class="info-value">Jul 2 · 1:30pm · near airport</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Drop-off</span>
+        <span class="info-value">Jul 12 · 1:15pm</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Airport Uber</span>
+        <span class="info-value">Jul 12 · 1:30pm → flight 4pm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="logistics-section">
+    <h2>Booked Activities</h2>
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-label">Matanuska Glacier hike</span>
+        <span class="info-value">✅ Confirmed · Jul 5 · 1:30–7pm</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Whale watching tour</span>
+        <span class="info-value">Jul 10 · 7.5h · includes lunch</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Alyeska Nordic Spa</span>
+        <span class="info-value">Jul 6 · 2–9pm</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Eklutna Lake bikes</span>
+        <span class="info-value">Jul 4 · $35/2h rental · bring $5 day fee cash</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="logistics-section">
+    <h2>Grocery Stops</h2>
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-label">Anchorage</span>
+        <span class="info-value">Jul 2 (after car pickup)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Girdwood</span>
+        <span class="info-value">Jul 6 · morning</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Seward</span>
+        <span class="info-value">Jul 8 · morning</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAFETY TAB -->
+<div id="tab-safety" class="section">
+  <div class="emergency-card">
+    <h3>🆘 Emergency Numbers</h3>
+    <div class="emergency-row">
+      <span class="e-label">Emergency (all)</span>
+      <a href="tel:911">911</a>
+    </div>
+    <div class="emergency-row">
+      <span class="e-label">Alaska State Troopers</span>
+      <a href="tel:19078353111">907-835-3111</a>
+    </div>
+    <div class="emergency-row">
+      <span class="e-label">Kenai Fjords NPS Ranger</span>
+      <a href="tel:19072246400">907-224-6400</a>
+    </div>
+    <div class="emergency-row">
+      <span class="e-label">Providence Alaska Medical (Anchorage)</span>
+      <a href="tel:19075639300">907-563-9300</a>
+    </div>
+    <div class="emergency-row">
+      <span class="e-label">Seward General Hospital</span>
+      <a href="tel:19072244326">907-224-4326</a>
+    </div>
+  </div>
+
+  <a class="road-btn" href="https://511.alaska.gov" target="_blank">
+    <div class="r-left">
+      <span class="r-icon">🛣️</span>
+      <div>
+        <div class="r-title">Alaska Road Conditions</div>
+        <div class="r-sub">511.alaska.gov · Check before Hatcher Pass summit drive</div>
+      </div>
+    </div>
+    <span class="r-arrow">→</span>
+  </a>
+
+  <div class="safety-card">
+    <h3>🐻 Bear Safety</h3>
+    <div class="safety-item"><strong>Make noise on trail.</strong> Clap, talk loudly, especially near streams with salmon.</div>
+    <div class="safety-item"><strong>Carry bear spray</strong> and know how to use it. Hold it in your hand on dense trails.</div>
+    <div class="safety-item"><strong>If you see a bear:</strong> Don't run. Stand tall, speak calmly, back away slowly.</div>
+    <div class="safety-item"><strong>Brown bear attack:</strong> Play dead (face down, hands protecting neck).</div>
+    <div class="safety-item"><strong>Black bear attack:</strong> Fight back aggressively — they're typically predatory.</div>
+    <div class="safety-item"><strong>Never approach cubs.</strong> Mom is always nearby.</div>
+  </div>
+
+  <div class="safety-card">
+    <h3>🫎 Moose Safety</h3>
+    <div class="safety-item"><strong>Moose are more dangerous than bears</strong> in terms of encounters in Alaska.</div>
+    <div class="safety-item"><strong>Give 50 feet minimum.</strong> If a moose pins its ears back or raises hackles, it's about to charge.</div>
+    <div class="safety-item"><strong>If charged:</strong> Run and get behind a large tree or solid object. They typically won't go around.</div>
+  </div>
+
+  <div class="safety-card">
+    <h3>🏔️ Glacier & Ice Safety</h3>
+    <div class="safety-item"><strong>Matanuska:</strong> You're guided — stay with your guide. Never wander off on your own.</div>
+    <div class="safety-item"><strong>Harding Icefield Trail:</strong> Snow is possible even in July at the top. Bring layers.</div>
+    <div class="safety-item"><strong>Never approach glacier edges</strong> — calving ice is unpredictable.</div>
+  </div>
+
+  <div class="safety-card">
+    <h3>🌊 Turnagain Arm</h3>
+    <div class="safety-item"><strong>Never walk on the mudflats.</strong> They're like quicksand — people have gotten fatally stuck and drowned at high tide.</div>
+    <div class="safety-item"><strong>Watch for bore tides</strong> — a wave can surge up to 6 feet fast with almost no warning.</div>
+  </div>
+
+  <div class="safety-card">
+    <h3>🎒 Packing Reminders</h3>
+    <div class="safety-item"><strong>Bug spray</strong> — essential for Eklutna Lake, any lake near forests.</div>
+    <div class="safety-item"><strong>Hiking poles</strong> — Reed Lakes Trail (rocky), Harding Icefield (steep).</div>
+    <div class="safety-item"><strong>Rain gear every day.</strong> Alaska weather changes in 30 minutes.</div>
+    <div class="safety-item"><strong>Sunscreen.</strong> UV is intense at high elevation, even on cloudy days.</div>
+    <div class="safety-item"><strong>Eye mask for sleeping</strong> — it never gets fully dark in July.</div>
+    <div class="safety-item"><strong>$5 cash</strong> for Eklutna Lake day fee. Cash for tips, farmers markets.</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ITINERARY DATA
+// ============================================================
+const days = [
+  {
+    date: "2026-07-01",
+    label: "Wed Jul 1",
+    title: "Day 0: Fly into Anchorage",
+    location: "Anchorage",
+    mapQuery: "Ted Stevens Anchorage International Airport",
+    activities: [
+      { icon: "✈️", text: "Arrive 9PM", type: "travel" },
+      { icon: "🍽️", text: "Dinner (TBD)", type: "food" },
+      { icon: "📘", text: "Sleep: Anchorage Hotel", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-02",
+    label: "Thu Jul 2",
+    title: "Day 1: Explore Anchorage",
+    location: "Anchorage → Hatcher Pass",
+    mapQuery: "Hatcher Pass Lodge Alaska",
+    activities: [
+      { icon: "🖼️", text: "Alaska Native Heritage Center · 9AM–1PM", type: "activity", map: "Alaska Native Heritage Center Anchorage" },
+      { icon: "🚗", text: "Pick up Turo rental · 1:30PM · near airport", type: "travel" },
+      { icon: "✈️", text: "Pick up Katherine from airport · 2PM", type: "travel", map: "Ted Stevens Anchorage International Airport" },
+      { icon: "🍽️", text: "Lunch: Reindeer Alaska @ Tia's + Wild Scoops ice cream", type: "food", map: "Tia's Reindeer Alaska Anchorage" },
+      { icon: "🛒", text: "Groceries", type: "activity" },
+      { icon: "🚗", text: "Drive to Hatcher Pass · ~1h 15min", type: "travel", map: "Hatcher Pass Alaska" },
+      { icon: "🥾", text: "Sunset Hike: Gold Cord Lake Trail · 2 mi · 1.5–2h", type: "hike", map: "Gold Cord Lake Hatcher Pass Alaska" },
+      { icon: "📘", text: "Sleep: Hatcher Pass / Palmer", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-03",
+    label: "Fri Jul 3",
+    title: "Day 2: Hatcher Pass Long Hike",
+    location: "Hatcher Pass",
+    mapQuery: "Reed Lakes Trail Hatcher Pass Alaska",
+    activities: [
+      { icon: "🥾", text: "Reed Lakes Trail — Upper Reed Lake · 7 mi · 6–7h", type: "hike", map: "Reed Lakes Trail Hatcher Pass Alaska", warning: "No restrooms on trailhead. Bring hiking poles." },
+      { icon: "🍽️", text: "Lunch (TBD)", type: "food" },
+      { icon: "🖼️", text: "Independence Mine State Historical Park (closes 6PM, last tour 4PM)", type: "activity", map: "Independence Mine State Historical Park Alaska" },
+      { icon: "🌄", text: "Summit Lake from lodge parking lot", type: "activity", note: "Check road conditions at 511.alaska.gov before driving over summit" },
+      { icon: "🍽️", text: "Dinner (TBD)", type: "food" },
+      { icon: "📘", text: "Sleep: Hatcher Pass", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-04",
+    label: "Sat Jul 4",
+    title: "Day 3: Eklutna Lake 🎆",
+    location: "Eklutna → Glacier View",
+    mapQuery: "Eklutna Lake Alaska",
+    activities: [
+      { icon: "🚗", text: "Drive to Eklutna · ~1h", type: "travel" },
+      { icon: "🌄", text: "Stop: Eklutna Tailrace — bridge with turquoise water", type: "activity", map: "Eklutna Tailrace Alaska" },
+      { icon: "🌄", text: "Eklutna Lake · $5 day fee (bring cash!) · 9:30–11:30AM", type: "activity", map: "Eklutna Lake Alaska" },
+      { icon: "🚴", text: "Bike rental · 2h · $35", type: "activity", warning: "Bring bug spray!" },
+      { icon: "🍽️", text: "Lunch in Palmer?", type: "food", map: "Palmer Alaska" },
+      { icon: "🚗", text: "Drive to Glacier View · ~1h 30min", type: "travel" },
+      { icon: "🏠", text: "Check in Glacier View Cabin · 3PM 🗝️", type: "sleep", map: "Glacier View Alaska" },
+      { icon: "🍽️", text: "Cook birthday dinner for Nalini 🎂", type: "food" }
+    ]
+  },
+  {
+    date: "2026-07-05",
+    label: "Sun Jul 5 · 🎉 NALINI'S BDAY",
+    title: "Day 4: Matanuska Glacier",
+    location: "Glacier View → Girdwood",
+    mapQuery: "Matanuska Glacier Alaska",
+    activities: [
+      { icon: "🍳", text: "Birthday brunch 🎉", type: "food" },
+      { icon: "🥾", text: "Guided Glacier Hike (Immerse) · 1:30–7PM ✅ Confirmed", type: "hike", map: "Matanuska Glacier Alaska" },
+      { icon: "🚗", text: "Drive south along Seward Highway · ~2h", type: "travel" },
+      { icon: "🌄", text: "Stop: Beluga Point (see Turnagain Arm, watch for belugas!)", type: "activity", map: "Beluga Point Turnagain Arm Alaska" },
+      { icon: "🌄", text: "Stop: Windy Corner / Bird Point (look for mountain goats)", type: "activity", map: "Bird Point Seward Highway Alaska" },
+      { icon: "🏠", text: "Check in Girdwood Cabin · 12PM 🗝️", type: "sleep", map: "Girdwood Alaska" }
+    ]
+  },
+  {
+    date: "2026-07-06",
+    label: "Mon Jul 6",
+    title: "Day 5: Girdwood Relaxation",
+    location: "Girdwood",
+    mapQuery: "Girdwood Alaska",
+    activities: [
+      { icon: "🛒", text: "Groceries in Girdwood", type: "activity" },
+      { icon: "🥾", text: "Winner Creek Trail · 4.5 mi · 2–3h (mossy, hand tram over gorge)", type: "hike", map: "Winner Creek Trail Girdwood Alaska" },
+      { icon: "🍽️", text: "Lunch", type: "food" },
+      { icon: "♨️", text: "Alyeska Nordic Spa · 2–9PM · hot/cold pools & saunas", type: "activity", map: "Alyeska Nordic Spa Girdwood Alaska" },
+      { icon: "🍽️", text: "Cook dinner", type: "food" },
+      { icon: "📘", text: "Sleep: Girdwood Cabin", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-07",
+    label: "Tue Jul 7",
+    title: "Day 6: Seward Hike & Wildlife",
+    location: "Girdwood → Seward",
+    mapQuery: "Seward Alaska",
+    activities: [
+      { icon: "🥾", text: "Trail of Blue Ice + Lake · ~3h", type: "hike", map: "Trail of Blue Ice Portage Alaska" },
+      { icon: "🦁", text: "Alaska Wildlife Conservation Center (confirm open Tuesdays)", type: "activity", map: "Alaska Wildlife Conservation Center Portage Alaska" },
+      { icon: "🚗", text: "Drive to Seward", type: "travel" },
+      { icon: "🌄", text: "Stop: Kenai Lake along Sterling Highway", type: "activity", map: "Kenai Lake Alaska" },
+      { icon: "🥾", text: "Stop: Portage Lake Overlook — 45min walk along shoreline", type: "hike", map: "Portage Lake Overlook Alaska" },
+      { icon: "🏠", text: "Check in Seward 🗝️", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-08",
+    label: "Wed Jul 8",
+    title: "Day 7: Seward Day",
+    location: "Seward",
+    mapQuery: "Seward Harbor Alaska",
+    activities: [
+      { icon: "🐟", text: "Alaska SeaLife Center (TBD)", type: "activity", map: "Alaska SeaLife Center Seward" },
+      { icon: "🛒", text: "Groceries", type: "activity" },
+      { icon: "🍽️", text: "Lunch: Seward Harbor — The Cookery", type: "food", map: "The Cookery Seward Alaska" },
+      { icon: "🥾", text: "Tonsina Trail → Lowell Point Beach (mossy forest, Resurrection Bay)", type: "hike", map: "Tonsina Trail Lowell Point Seward Alaska" },
+      { icon: "📘", text: "Sleep: Seward", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-09",
+    label: "Thu Jul 9",
+    title: "Day 8: Kenai Fjords Big Hike",
+    location: "Seward / Exit Glacier",
+    mapQuery: "Exit Glacier Kenai Fjords National Park",
+    activities: [
+      { icon: "🥾", text: "Harding Icefield Trail · 8.6 mi · 7h · STRENUOUS", type: "hike", map: "Harding Icefield Trail Exit Glacier Alaska", warning: "Hardest hike of the trip. Start early. Bring extra layers — cold at top." },
+      { icon: "🍽️", text: "Lunch: Miler's Landing", type: "food", map: "Miller's Landing Seward Alaska" },
+      { icon: "📘", text: "Sleep: Seward", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-10",
+    label: "Fri Jul 10",
+    title: "Day 9: Whale Watching!",
+    location: "Seward / Kenai Fjords",
+    mapQuery: "Seward Small Boat Harbor Alaska",
+    activities: [
+      { icon: "⛵", text: "Whale watching tour · 7.5h · humpbacks, orcas, glaciers · includes lunch", type: "activity", map: "Seward Small Boat Harbor Alaska" },
+      { icon: "🚶", text: "Seward Waterfront Trail · 45min paved", type: "hike", map: "Seward Waterfront Trail Alaska" },
+      { icon: "🍽️", text: "Dinner: Ray's Waterfront", type: "food", map: "Ray's Waterfront Seward Alaska" },
+      { icon: "📘", text: "Sleep: Seward", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-11",
+    label: "Sat Jul 11",
+    title: "Day 10: Back to Anchorage",
+    location: "Seward → Anchorage",
+    mapQuery: "Anchorage Market Festival Alaska",
+    activities: [
+      { icon: "⛵", text: "Sunny Cove Kayaking to Exit Glacier (TBD)", type: "activity", map: "Sunny Cove Kayaking Seward Alaska" },
+      { icon: "🚗", text: "Drive to Anchorage", type: "travel" },
+      { icon: "🌄", text: "Stop: Potter's Marsh (chill sunset spot)", type: "activity", map: "Potter's Marsh Anchorage Alaska" },
+      { icon: "🎪", text: "Anchorage Market & Festival (happening today!)", type: "activity", map: "Anchorage Market and Festival" },
+      { icon: "🏠", text: "Check in Anchorage Airbnb 🗝️", type: "sleep" }
+    ]
+  },
+  {
+    date: "2026-07-12",
+    label: "Sun Jul 12",
+    title: "Day 11: Return Home",
+    location: "Anchorage → Airport",
+    mapQuery: "Ted Stevens Anchorage International Airport",
+    activities: [
+      { icon: "🌊", text: "Coastal Trail → Earthquake Park (TBD)", type: "activity", map: "Earthquake Park Anchorage Alaska" },
+      { icon: "🏔️", text: "Flattop Mountain Trail (TBD)", type: "activity", map: "Flattop Mountain Trail Anchorage Alaska" },
+      { icon: "🍺", text: "Lunch: 49th State Brewing — yak burger!", type: "food", map: "49th State Brewing Anchorage" },
+      { icon: "🚗", text: "Return car · 1:15PM", type: "travel" },
+      { icon: "🚕", text: "Uber to airport · 1:30PM", type: "travel" },
+      { icon: "✈️", text: "Flight home · 4PM", type: "travel" }
+    ]
+  }
+];
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getTodayIndex() {
+  const today = new Date().toISOString().slice(0, 10);
+  return days.findIndex(d => d.date === today);
+}
+
+function mapLink(query) {
+  return `https://maps.google.com/?q=${encodeURIComponent(query)}`;
+}
+
+function activityHTML(act) {
+  let html = `<div class="activity">
+    <div class="activity-icon">${act.icon}</div>
+    <div class="activity-content">
+      <div class="activity-text">${act.text}</div>`;
+  if (act.warning) {
+    html += `<div class="activity-note">⚠️ ${act.warning}</div>`;
+  }
+  if (act.note) {
+    html += `<div class="activity-note info">ℹ️ ${act.note}</div>`;
+  }
+  if (act.map) {
+    html += `<a class="map-btn" href="${mapLink(act.map)}" target="_blank">📍 Open in Maps</a>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+// ============================================================
+// RENDER TODAY
+// ============================================================
+function renderToday() {
+  const todayIdx = getTodayIndex();
+  const banner = document.getElementById('today-banner');
+  const actContainer = document.getElementById('today-activities');
+
+  if (todayIdx === -1) {
+    banner.innerHTML = `<div class="day-label">Trip Status</div><h2>🪆 Alaska Trip</h2><div class="location">Jul 1–12, 2026</div>`;
+    actContainer.innerHTML = `<div style="color:var(--muted);text-align:center;padding:30px;font-size:14px;">Check the Itinerary tab for the full schedule.</div>`;
+    return;
+  }
+
+  const day = days[todayIdx];
+  banner.innerHTML = `
+    <div class="day-label">Today · ${day.label}</div>
+    <h2>${day.title}</h2>
+    <div class="location">📍 ${day.location}</div>
+  `;
+  document.getElementById('today-map-btn').href = mapLink(day.mapQuery);
+
+  actContainer.innerHTML = day.activities.map(activityHTML).join('');
+}
+
+// ============================================================
+// RENDER ITINERARY
+// ============================================================
+function renderItinerary() {
+  const todayIdx = getTodayIndex();
+  const container = document.getElementById('itinerary-list');
+  container.innerHTML = days.map((day, idx) => {
+    const isToday = idx === todayIdx;
+    const isPast = todayIdx !== -1 && idx < todayIdx;
+    const dotClass = isToday ? 'today' : isPast ? 'past' : '';
+    return `
+      <div class="day-card ${isToday ? 'open' : ''}" id="day-card-${idx}">
+        <div class="day-header" onclick="toggleDay(${idx})">
+          <div class="day-header-left">
+            <div class="day-dot ${dotClass}"></div>
+            <div>
+              <div class="day-title">${day.title} ${isToday ? '👈 Today' : ''}</div>
+              <div class="day-sub">${day.label} · ${day.location}</div>
+            </div>
+          </div>
+          <div class="day-chevron">▼</div>
+        </div>
+        <div class="day-body">
+          ${day.activities.map(activityHTML).join('')}
+          <a class="map-btn" href="${mapLink(day.mapQuery)}" target="_blank" style="margin-top:10px;display:inline-flex;">🗺️ Open Day in Maps</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// TOGGLE
+// ============================================================
+function toggleDay(idx) {
+  const card = document.getElementById(`day-card-${idx}`);
+  card.classList.toggle('open');
+}
+
+function toggleFact(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ============================================================
+// TABS
+// ============================================================
+let weatherAllLoaded = false;
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (window.event) window.event.target.classList.add('active');
+  if (name === 'weather' && !weatherAllLoaded) {
+    weatherAllLoaded = true;
+    renderAllCitiesWeather();
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// ============================================================
+// WEATHER
+// ============================================================
+
+// Map each day to the best wttr.in city query
+const cityWeather = [
+  { city: "Anchorage, Alaska", label: "Anchorage", dates: "Jul 1–2", days: [0,1] },
+  { city: "Hatcher Pass, Alaska", label: "Hatcher Pass / Palmer", dates: "Jul 3–4", days: [2,3] },
+  { city: "Glacier View, Alaska", label: "Glacier View", dates: "Jul 5", days: [4] },
+  { city: "Girdwood, Alaska", label: "Girdwood", dates: "Jul 6–7", days: [5,6] },
+  { city: "Seward, Alaska", label: "Seward", dates: "Jul 8–11", days: [7,8,9,10] },
+  { city: "Anchorage, Alaska", label: "Anchorage (return)", dates: "Jul 12", days: [11] },
+];
+
+const weatherIcons = {
+  "Sunny": "☀️", "Clear": "🌙", "Partly cloudy": "⛅", "Cloudy": "☁️",
+  "Overcast": "☁️", "Mist": "🌫️", "Fog": "🌫️", "Light rain": "🌦️",
+  "Moderate rain": "🌧️", "Heavy rain": "🌧️", "Light snow": "🌨️",
+  "Moderate snow": "❄️", "Heavy snow": "❄️", "Thundery outbreaks": "⛈️",
+  "Blizzard": "🌨️", "Freezing drizzle": "🌧️", "Light drizzle": "🌦️",
+  "Patchy rain": "🌦️", "default": "🌤️"
+};
+
+function getWeatherIcon(desc) {
+  for (const key of Object.keys(weatherIcons)) {
+    if (desc && desc.toLowerCase().includes(key.toLowerCase())) return weatherIcons[key];
+  }
+  return weatherIcons.default;
+}
+
+function celsiusToF(c) { return Math.round(c * 9/5 + 32); }
+
+async function fetchWeather(city) {
+  try {
+    const url = `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('fetch failed');
+    return await res.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+function weatherCardHTML(data, cityInfo) {
+  if (!data) {
+    return `<div class="weather-card">
+      <div class="w-city">${cityInfo.label}</div>
+      <div class="w-dates">${cityInfo.dates}</div>
+      <div class="weather-error">⚠️ Couldn't load weather — check connection.</div>
+    </div>`;
+  }
+  const cur = data.current_condition[0];
+  const tempC = parseInt(cur.temp_C);
+  const tempF = celsiusToF(tempC);
+  const desc = cur.weatherDesc[0].value;
+  const humidity = cur.humidity;
+  const windKmph = cur.windspeedKmph;
+  const windMph = Math.round(windKmph * 0.621);
+  const feelsC = parseInt(cur.FeelsLikeC);
+  const feelsF = celsiusToF(feelsC);
+  const icon = getWeatherIcon(desc);
+
+  // Get today/tomorrow forecast if available
+  const forecast = data.weather || [];
+  let forecastHTML = '';
+  if (forecast.length > 0) {
+    forecastHTML = `<div style="margin-top:12px;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">3-Day Forecast</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;">
+        ${forecast.slice(0,3).map(f => {
+          const maxF = celsiusToF(parseInt(f.maxtempC));
+          const minF = celsiusToF(parseInt(f.mintempC));
+          const fDesc = f.hourly[4]?.weatherDesc[0]?.value || '';
+          const fIcon = getWeatherIcon(fDesc);
+          const date = new Date(f.date);
+          const dayName = date.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+          return `<div style="flex:0 0 auto;background:var(--surface2);border-radius:10px;padding:10px 12px;text-align:center;min-width:90px;">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">${dayName}</div>
+            <div style="font-size:22px;">${fIcon}</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;">${maxF}°F</div>
+            <div style="font-size:11px;color:var(--muted);">${minF}°F</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // Alaska-specific weather tip
+  let tip = '';
+  if (desc.toLowerCase().includes('rain') || desc.toLowerCase().includes('drizzle')) {
+    tip = '🌧️ Rain gear recommended for outdoor activities today.';
+  } else if (tempF < 45) {
+    tip = '🧥 Cold today — layer up, especially at elevation.';
+  } else if (desc.toLowerCase().includes('clear') || desc.toLowerCase().includes('sunny')) {
+    tip = '☀️ Great day for hiking! Bring sunscreen — UV is intense even in Alaska.';
+  }
+
+  return `<div class="weather-card">
+    <div class="w-city">📍 ${cityInfo.label}</div>
+    <div class="w-dates">${cityInfo.dates}</div>
+    <div class="weather-main">
+      <div class="weather-icon">${icon}</div>
+      <div>
+        <div class="weather-temp">${tempF}°F <span style="font-size:20px;font-weight:400;color:var(--muted)">${tempC}°C</span></div>
+        <div class="weather-desc">${desc}</div>
+      </div>
+    </div>
+    <div class="weather-details">
+      <div class="weather-detail"><div class="wd-val">${feelsF}°F</div><div class="wd-lbl">Feels Like</div></div>
+      <div class="weather-detail"><div class="wd-val">${humidity}%</div><div class="wd-lbl">Humidity</div></div>
+      <div class="weather-detail"><div class="wd-val">${windMph} mph</div><div class="wd-lbl">Wind</div></div>
+    </div>
+    ${forecastHTML}
+    ${tip ? `<div class="weather-tip">${tip}</div>` : ''}
+  </div>`;
+}
+
+async function renderWeatherForCity(cityInfo, container) {
+  container.innerHTML = `<div class="weather-card"><div class="w-city">${cityInfo.label}</div><div class="weather-loading">⏳ Loading weather...</div></div>`;
+  const data = await fetchWeather(cityInfo.city);
+  container.innerHTML = weatherCardHTML(data, cityInfo);
+}
+
+async function renderTodayWeather() {
+  const todayIdx = getTodayIndex();
+  const widget = document.getElementById('weather-widget');
+  if (!widget) return;
+
+  // Find which city group today falls into
+  let cityInfo = null;
+  if (todayIdx !== -1) {
+    cityInfo = cityWeather.find(c => c.days.includes(todayIdx));
+  }
+  if (!cityInfo) {
+    // Trip hasn't started or ended — show Anchorage
+    cityInfo = cityWeather[0];
+  }
+
+  await renderWeatherForCity(cityInfo, widget);
+}
+
+async function renderAllCitiesWeather() {
+  const container = document.getElementById('weather-all-cities');
+  if (!container) return;
+  // Deduplicate by city name
+  const seen = new Set();
+  const unique = cityWeather.filter(c => { if (seen.has(c.city + c.dates)) return false; seen.add(c.city + c.dates); return true; });
+  container.innerHTML = unique.map((c, i) => `<div id="wc-${i}"><div class="weather-card"><div class="w-city">${c.label}</div><div class="weather-loading">⏳ Loading...</div></div></div>`).join('');
+  for (let i = 0; i < unique.length; i++) {
+    const el = document.getElementById(`wc-${i}`);
+    const data = await fetchWeather(unique[i].city);
+    el.innerHTML = weatherCardHTML(data, unique[i]);
+  }
+}
+
+renderToday();
+renderItinerary();
+renderTodayWeather();
+</script>
+
+<!-- MAP TAB (injected before body close) -->
+<div id="tab-map" class="section" style="padding:0;">
+  <div style="padding:16px 16px 8px;">
+    <div class="section-label" style="margin:0 0 8px;">Full Route — Google Maps</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Tap any stop below to open in Maps, or open the full route in Google Maps.</p>
+    <a href="https://www.google.com/maps/dir/Anchorage+Airport,+Alaska/Hatcher+Pass,+Alaska/Eklutna+Lake,+Alaska/Glacier+View,+Alaska/Matanuska+Glacier,+Alaska/Girdwood,+Alaska/Portage+Glacier,+Alaska/Seward,+Alaska/Anchorage,+Alaska"
+       target="_blank"
+       style="display:flex;align-items:center;justify-content:space-between;background:#dbeafe;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;text-decoration:none;color:#1e3a5f;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:24px;">🗺️</span>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Open Full Route in Google Maps</div>
+          <div style="font-size:11px;color:#4a7ab5;margin-top:2px;">Anchorage → Hatcher Pass → Glacier View → Girdwood → Seward</div>
+        </div>
+      </div>
+      <span style="color:#2563eb;font-size:18px;">→</span>
+    </a>
+  </div>
+
+  <div style="padding:0 16px 16px;">
+    <div class="section-label" style="margin-bottom:10px;">Stop by Stop</div>
+    <div class="info-card">
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">1. Anchorage</span> <span style="color:var(--muted);font-size:12px;">Jul 1–2</span></div>
+          <a href="https://maps.google.com/?q=Anchorage+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Alaska Native Heritage Center · Reindeer Alaska · Wild Scoops</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">2. Hatcher Pass</span> <span style="color:var(--muted);font-size:12px;">Jul 2–3</span></div>
+          <a href="https://maps.google.com/?q=Hatcher+Pass+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Gold Cord Lake · Reed Lakes Trail · Independence Mine · Summit Lake</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">3. Eklutna Lake</span> <span style="color:var(--muted);font-size:12px;">Jul 4</span></div>
+          <a href="https://maps.google.com/?q=Eklutna+Lake+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Eklutna Tailrace · Biking · then drive to Glacier View (1h30)</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">4. Glacier View</span> <span style="color:var(--muted);font-size:12px;">Jul 4 night</span></div>
+          <a href="https://maps.google.com/?q=Glacier+View+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Cabin check-in 3pm · Birthday dinner 🎂</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">5. Matanuska Glacier</span> <span style="color:var(--muted);font-size:12px;">Jul 5</span></div>
+          <a href="https://maps.google.com/?q=Matanuska+Glacier+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Guided glacier hike 1:30–7pm · then drive south to Girdwood</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">6. Beluga Point + Bird Point</span> <span style="color:var(--muted);font-size:12px;">Jul 5 en route</span></div>
+          <a href="https://maps.google.com/?q=Beluga+Point+Turnagain+Arm+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Scenic pullouts on Seward Highway · watch for belugas + mountain goats</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">7. Girdwood</span> <span style="color:var(--muted);font-size:12px;">Jul 5–6</span></div>
+          <a href="https://maps.google.com/?q=Girdwood+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Winner Creek Trail · Alyeska Nordic Spa</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">8. Portage / Blue Ice / Wildlife Ctr</span> <span style="color:var(--muted);font-size:12px;">Jul 7 en route</span></div>
+          <a href="https://maps.google.com/?q=Trail+of+Blue+Ice+Portage+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Trail of Blue Ice · Wildlife Conservation Center · Kenai Lake stop</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">9. Seward</span> <span style="color:var(--muted);font-size:12px;">Jul 7–11</span></div>
+          <a href="https://maps.google.com/?q=Seward+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">SeaLife Center · Tonsina Trail · Harding Icefield · Whale watching · Ray's Waterfront</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">10. Exit Glacier</span> <span style="color:var(--muted);font-size:12px;">Jul 9</span></div>
+          <a href="https://maps.google.com/?q=Exit+Glacier+Kenai+Fjords+National+Park" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Harding Icefield Trail trailhead</div>
+      </div>
+      <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;">
+          <div><span style="font-weight:600;">11. Anchorage (return)</span> <span style="color:var(--muted);font-size:12px;">Jul 11–12</span></div>
+          <a href="https://maps.google.com/?q=Anchorage+Market+Festival+Alaska" target="_blank" class="map-btn">📍 Maps</a>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Potter's Marsh · Anchorage Market · Coastal Trail · 49th State Brewing</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
